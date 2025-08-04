@@ -87,6 +87,69 @@
             </div>
         </div>
     </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        }
+    });
+
+    function loadStudentsInfo() {
+        $.get("{{ route('student.index') }}", function(data) {
+            //ট্যাগের ভিতরের সব পুরনো কনটেন্ট মুছে ফেলে, যাতে নতুনভাবে ডেটা লোড করে সেখানে দেখানো যায়।
+            $('#studentTable').html('');
+            $.each(data, function(index, student){
+                $('#studentTable').append(`
+                    <tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.email}</td>
+                        <td>${student.phone}</td>
+                        <td>${student.class}</td>
+                        <td>—</td>
+                    </tr>
+                `);
+            });
+        });
+    }
+
+    $(document).ready(function(){
+        loadStudentsInfo();
+
+        $('#studentForm').submit(function(e){
+            e.preventDefault();
+            let name = $('#name').val();
+            let email = $('#email').val();
+            let phone = $('#phone').val();
+            let classValue = $('#class').val();
+            // let url = $('#storeUrl').val();
+
+            $.ajax({
+                url : 'api/students/store',
+                type : 'POST',
+                data : {
+                    name : name,
+                    email : email,
+                    phone : phone,
+                    class : classValue,
+                },
+                success:function(response){
+                    $('#studentForm')[0].reset();
+                    // রিফ্রেশ না করেই নতুন ডেটা দেখাও
+                    loadStudentsInfo();
+                },
+                error: function(xhr) {
+                    alert('Error: ' + xhr.responseJSON.message);
+                }
+            });
+        });
+    });
+</script>
+
+
 
 </body>
 
